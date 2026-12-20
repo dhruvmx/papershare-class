@@ -17,3 +17,9 @@ For four weekly drives record donated sheets, usable sheets, pads handed out, re
 The [US EPA paper material data](https://www.epa.gov/facts-and-figures-about-materials-waste-and-recycling/paper-and-paperboard-material-specific-data) reports paper and paperboard accounted for 23.1% of US municipal solid waste generated in 2018. This is background only. All classroom counts are invented examples.
 
 Built during unihacks for Waste and Recycling. OpenAI Codex developed the idea, implemented the HTML, CSS, JavaScript and original SVG, wrote and ran the checks, and drafted documentation and submission text. No third-party runtime libraries or external datasets.
+
+## Working example
+
+| Eight sheets per pad | Seven sheets per pad |
+|---|---|
+| ![Initial count covering 21 students](before.jpg) | ![Equal allocation covering 24 students](after.jpg) |
