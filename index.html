@@ -1,0 +1,30 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PaperShare · Classroom paper rescue</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1140px;padding:3vw;color:#182d59;background:#f5f2e9;font:17px/1.45 Arial}header,footer,label,.row{display:flex;justify-content:space-between;align-items:center;gap:12px}header{border-bottom:2px solid;padding-bottom:16px}strong{font:bold 31px Georgia;letter-spacing:-1.5px}button,input{font:inherit;color:inherit;padding:10px;border:1px solid;border-radius:6px;background:transparent}button{cursor:pointer;font-weight:bold}button:hover,button:focus{background:#ffce60;color:#182d59}h1{font:normal clamp(36px,5vw,65px)/1 Georgia;letter-spacing:-2px;margin:34px 0 14px}p{margin:10px 0 20px}main{display:grid;grid-template-columns:43% 1fr;gap:28px;margin:30px 0}section,article{padding:clamp(18px,3vw,36px);border-radius:12px}section{background:#fffefa;border:1px solid #cecbbf}article{background:#173c91;color:white;position:relative;overflow:hidden}label{border-bottom:1px dashed #a9b3c4;padding:12px 0;font-weight:bold}input{width:90px;text-align:center;font-weight:bold;background:#f6f8fc}h2{font:28px Georgia;margin:0 0 10px}.art{width:41%;transform:rotate(9deg)}b{display:block;font:normal clamp(62px,9vw,112px)/1 Georgia;color:#ffcf65;letter-spacing:-4px}small{display:block;font-size:14px;margin-top:16px}ol{padding-left:23px}li{margin:10px 0}.steps{border-top:1px solid #ffffff60;margin-top:20px;padding-top:6px}.dots{display:flex;gap:4px;flex-wrap:wrap;margin-top:14px}.dots i{width:13px;height:18px;border:1px solid #adc2e8;border-radius:2px}.dots .full{background:#ffce60;border-color:#ffce60}footer{flex-wrap:wrap;font-size:14px}#alt{background:#ffcf65;color:#172d59;font-size:15px}#alt[hidden]{display:none}@media(max-width:730px){main{grid-template-columns:1fr}body{padding:18px}header button{font-size:14px}strong{font-size:24px}}@media print{button,footer{display:none}article{color:black;background:white;border:1px solid}b{color:black}main{display:block}}
+</style>
+<header><strong>▥ PaperShare</strong><button onclick="print()">Print plan ↗</button></header>
+<h1>Give blank pages a second term.</h1>
+<p>Turn unused notebook sheets into equal A5 practice pads for your class.</p>
+<main><section><div class="row"><h2>Paper count</h2><button id="reset">Example</button></div>
+<form id="stock"><label>Blank A4 sheets<input type="number" min="0" max="9999" required value="68"></label><label>Blank A5 sheets<input type="number" min="0" max="9999" required value="39"></label><label>Students<input type="number" min="1" max="500" required value="24"></label><label>Sheets per pad<input type="number" min="1" max="50" required value="8"></label></form>
+<small>Use clean sheets that are blank on both sides. Remove names, staples and torn edges before counting. Ask an adult to cut the paper.</small><p id="mode"></p><button id="clear">Start a new count</button></section>
+<article><div class="row"><div><b id="count"></b><span id="cap"></span></div><svg class="art" viewBox="0 0 160 150" aria-hidden="true"><rect x="38" y="13" width="103" height="130" fill="#ff804e" transform="rotate(8 90 70)"/><rect x="16" y="15" width="106" height="128" fill="#ffd069"/><rect x="12" y="9" width="106" height="128" fill="#fffdef"/><path d="M33 10v126" stroke="salmon"/><path d="M13 40H117M13 55H117M13 70H117M13 85H117M13 100H117M13 115H117" stroke="#a1b9df"/><path d="M23 6h84" stroke="#182d59" stroke-width="13" stroke-dasharray="4 8"/><circle cx="106" cy="98" r="28" fill="#ffce60"/><path d="M92 98l10 10 18-22" stroke="#172d59" stroke-width="5" fill="none"/></svg></div>
+<div aria-live="polite" id="report"></div><button id="alt" hidden></button></article></main><footer>One pad per student · Counts stay on this device<span>PaperShare / School reuse desk</span></footer>
+<script>
+const $=x=>document.getElementById(x),fields=[...$('stock').elements]
+function plan(a,h,k,s){const total=2*a+h,n=Math.min(k,Math.floor(total/s)),used=n*s,cut=Math.ceil(Math.max(0,used-h)/2);return {n,cut,left:a-cut,loose:h+2*cut-used,missing:Math.max(0,k*s-total),equal:Math.floor(total/k)}}
+function draw(mode){
+const vals=fields.map(x=>x.valueAsNumber),[a,h,k,s]=vals
+$('alt').hidden=true;$('mode').textContent=mode
+if(!fields.every(x=>x.validity.valid)){$('count').textContent='—';$('cap').textContent='Check your counts';$('report').textContent='Enter whole numbers. Use 1–500 students and 1–50 sheets per pad.';return}
+const {n,cut,left,loose,missing,equal}=plan(...vals)
+$('count').textContent=n;$('cap').textContent='of '+k+' students covered'
+$('report').innerHTML='<div class="dots">'+Array.from({length:k},(_,i)=>'<i class="'+(i<n?'full':'')+'"></i>').join('')+'</div><div class="steps"><p>'+(missing?'Collect '+missing+' more A5 sheets to reach everyone.':'Enough for every student.')+'</p><ol><li>'+(cut?'Cut '+cut+' A4 sheets in half across the long edge.':'Keep all A4 sheets whole.')+'</li><li>'+(n?'Stack '+n+' sets of '+s+' sheets. Clip each set at the top.':'Wait for more sheets before binding.')+'</li><li>Keep '+left+' A4 and '+loose+' A5 sheets for next time.</li></ol></div>'
+if(missing&&equal){$('alt').hidden=false;$('alt').textContent='Make '+k+' pads of '+equal+' sheets instead →';$('alt').onclick=()=>{fields[3].value=equal;save()}}
+}
+function save(){localStorage.paperShareV1=JSON.stringify(fields.map(x=>x.value));draw('Your count · Saved locally')}
+$('stock').oninput=save;$('stock').onsubmit=e=>e.preventDefault()
+$('reset').onclick=()=>{$('stock').reset();draw('Example count')}
+$('clear').onclick=()=>{fields.forEach(x=>x.value='');save();fields[0].focus()}
+if(localStorage.paperShareV1){JSON.parse(localStorage.paperShareV1).forEach((v,i)=>fields[i].value=v);draw('Your count · Saved locally')}else draw('Example count')
+</script></html>
